@@ -36,3 +36,53 @@ addrmap mixed_access {
     alias primary my_reg_t alias1;
     alias1.x->sw = r;
 };
+
+reg dpa_alias_reg {
+    field { sw = rw; hw = r; } f[8] = 0;
+};
+
+regfile dpa_alias_rf {
+    dpa_alias_reg primary;
+    alias primary dpa_alias_reg alias_reg;
+};
+
+regfile dpa_alias_external_rf {
+    external dpa_alias_reg primary @0x4;
+    alias primary dpa_alias_reg alias_reg @0x0;
+};
+
+addrmap dpa_alias_control {
+    dpa_alias_rf rf1;
+    dpa_alias_rf rf2;
+};
+
+addrmap dpa_alias_primary {
+    dpa_alias_rf rf1;
+    dpa_alias_rf rf2;
+    rf2.primary->name = "second primary";
+};
+
+addrmap dpa_alias_primary_field {
+    dpa_alias_rf rf1;
+    dpa_alias_rf rf2;
+    rf2.primary.f->desc = "second primary field";
+};
+
+addrmap dpa_alias_alias_reg {
+    dpa_alias_rf rf1;
+    dpa_alias_rf rf2;
+    rf2.alias_reg->name = "second alias_reg";
+};
+
+addrmap dpa_alias_alias_reg_field {
+    dpa_alias_rf rf1;
+    dpa_alias_rf rf2;
+    rf2.alias_reg.f->desc = "second alias_reg field";
+};
+
+addrmap dpa_alias_external {
+    dpa_alias_external_rf rf1;
+    dpa_alias_external_rf rf2;
+    rf2.primary->name = "external primary";
+    rf2.alias_reg.f->desc = "external alias_reg field";
+};

@@ -135,3 +135,23 @@ class TestAliases(RDLSourceTestCase):
 
         self.assertTrue(primary_x.implements_storage)
         self.assertFalse(alias1_x.implements_storage)
+
+    def test_dynamic_alias_identity(self):
+        for name in ("control", "primary", "primary_field", "alias_reg",
+                     "alias_reg_field", "external"):
+            with self.subTest(name=name):
+                top = self.compile(
+                    ["rdl_src/alias.rdl"], "dpa_alias_" + name
+                ).top
+                for rf in ("rf1", "rf2"):
+                    primary = top.find_by_path(rf + ".primary")
+                    alias_reg = top.find_by_path(rf + ".alias_reg")
+                    self.assertEqual(list(primary.aliases()), [alias_reg])
+                    self.assertEqual(alias_reg.alias_primary, primary)
+                    self.assertIs(alias_reg.inst.alias_primary_inst, primary.inst)
+                    self.assertEqual(
+                        list(primary.find_by_path("f").aliases()),
+                        [alias_reg.find_by_path("f")],
+                    )
+                    self.assertEqual(alias_reg.external, name == "external")
+                    self.assertEqual(primary.external, name == "external")

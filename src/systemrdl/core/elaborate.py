@@ -583,6 +583,12 @@ class LateElabListener(walker.RDLListener):
 
 
     def enter_Reg(self, node: RegNode) -> None:
+        if node.inst.is_alias:
+            # A DPA can copy one sibling independently of the other, so
+            # the stored primary reference may point into a different
+            # instance tree. Resolve it in this alias's own hierarchy.
+            node.inst.alias_primary_inst = node.alias_primary.inst
+
         if self.coerce_external_to is not None:
             # Is nested inside regfile that is coercing to a particular inst type
             node.inst.external = self.coerce_external_to
